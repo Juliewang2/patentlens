@@ -1,0 +1,16 @@
+# Only the API pods may open connections to PostgreSQL.
+# (Enforced only if the cluster's CNI supports NetworkPolicy, e.g. Calico or Cilium.)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: postgres-only-from-api
+spec:
+  podSelector:
+    matchLabels: { app: postgres }
+  policyTypes: ["Ingress"]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: { app: patentlens-api }
+      ports:
+        - port: 5432

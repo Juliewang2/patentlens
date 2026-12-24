@@ -1,0 +1,35 @@
+# Local stack: PostgreSQL + pgvector, a one-shot migration job, and the API.
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_DB: patentlens
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: dev_admin_password
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d patentlens"]
+      interval: 3s
+      retries: 20
+
+  migrate:
+    build: .
+    command: ["migrate"]
+    environment: &env
+      ConnectionStrings__Admin: Host=db;Database=patentlens;Username=postgres;Password=dev_admin_password
+      ConnectionStrings__App: Host=db;Database=patentlens;Username=patentlens_app;Password=dev_app_password
+      Database__AppPassword: dev_app_password
+      Auth__ApiKeys: dev-key-lumen=atelier-lumen;dev-key-verdant=verdant-labs
+    depends_on:
+      db: { condition: service_healthy }
+
+  api:
+    build: .
+    environment: *env
+    ports: ["8080:8080"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+volumes:
+  pgdata:

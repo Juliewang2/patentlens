@@ -1,0 +1,44 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet test --configuration Release
+
+  e2e-kubernetes:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: helm/kind-action@v1
+        with:
+          cluster_name: patentlens
+      - name: Build image and load it into kind
+        run: |
+          docker build -t patentlens-api:local .
+          kind load docker-image patentlens-api:local --name patentlens
+      - name: Deploy
+        run: |
+          kubectl apply -k deploy/k8s
+          kubectl -n patentlens rollout status statefulset/postgres --timeout=180s
+          kubectl -n patentlens rollout status deploy/patentlens-api --timeout=300s
+      - name: Smoke test
+        run: |
+          kubectl -n patentlens port-forward svc/patentlens-api 8080:80 &
+          for i in $(seq 1 30); do curl -sf localhost:8080/healthz && break; sleep 1; done
+          bash scripts/smoke-test.sh
+      - name: Retrieval eval
+        run: kubectl -n patentlens exec deploy/patentlens-api -c api -- dotnet PatentLens.Api.dll eval
+      - name: Logs on failure
+        if: failure()
+        run: kubectl -n patentlens logs -l app=patentlens-api --all-containers --tail=200

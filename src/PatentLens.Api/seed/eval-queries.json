@@ -1,0 +1,14 @@
+[
+  { "tenant": "atelier-lumen", "query": "how do we stop dendrites in a lithium metal battery", "expected": ["EP-4021337"] },
+  { "tenant": "atelier-lumen", "query": "street lights that turn on when someone walks by", "expected": ["EP-4108852"] },
+  { "tenant": "atelier-lumen", "query": "reduce reflections on smartphone camera lenses", "expected": ["FR-3139012"] },
+  { "tenant": "atelier-lumen", "query": "charge an EV battery quickly without plating", "expected": ["EP-4177420"] },
+  { "tenant": "atelier-lumen", "query": "our trademarks for lighting products", "expected": ["TM-018834512"] },
+  { "tenant": "atelier-lumen", "query": "hexagonal lamp design", "expected": ["DM-215566"] },
+  { "tenant": "atelier-lumen", "query": "battery patents", "expected": ["EP-4021337", "EP-4177420"] },
+  { "tenant": "verdant-labs", "query": "crops that survive with little water", "expected": ["EP-4055190"] },
+  { "tenant": "verdant-labs", "query": "replace synthetic fertilizer with bacteria on seeds", "expected": ["EP-4140021"] },
+  { "tenant": "verdant-labs", "query": "detect mildew in vineyards from the air", "expected": ["FR-3150477"] },
+  { "tenant": "verdant-labs", "query": "conflict with the VERDANTA mark", "expected": ["TM-019114402", "TM-018220945"] },
+  { "tenant": "verdant-labs", "query": "indoor vertical farm tower", "expected": ["DM-220187"] }
+]
